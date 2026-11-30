@@ -209,7 +209,7 @@ export default function AIInsightsPage() {
                   <div className="space-y-2 flex-1">
                     <Label htmlFor="month">Month</Label>
                     <Select value={month} onValueChange={handleMonthChange}>
-                      <SelectTrigger id="month" className="w-full">
+                      <SelectTrigger id="month" className="w-full mt-2">
                         <SelectValue placeholder="Select month" />
                       </SelectTrigger>
                       <SelectContent>
@@ -223,7 +223,7 @@ export default function AIInsightsPage() {
                   <div className="space-y-2 flex-1">
                     <Label htmlFor="year">Year</Label>
                     <Select value={year} onValueChange={handleYearChange}>
-                      <SelectTrigger id="year" className="w-full">
+                      <SelectTrigger id="year" className="w-full mt-2">
                         <SelectValue placeholder="Select year" />
                       </SelectTrigger>
                       <SelectContent>
