@@ -137,7 +137,7 @@ export default function Archive() {
                             checked={true} 
                             disabled
                           />
-                          <span className="flex-grow completed-task">
+                          <span className="grow completed-task">
                             {task.text}
                           </span>
                           {task.originalCategory && (

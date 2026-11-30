@@ -73,7 +73,7 @@ export default function LandingPage() {
             Just what you need, nothing more
           </h2>
           <div className="grid md:grid-cols-3 gap-8">
-            <div className="bg-background p-6 rounded-lg shadow-sm border border-border/50">
+            <div className="bg-background p-6 rounded-lg shadow-xs border border-border/50">
               <div className="mb-4 text-primary">
                 <Layout className="h-8 w-8" />
               </div>
@@ -82,7 +82,7 @@ export default function LandingPage() {
                 All your tasks are visible at a glance. The "Today" section is always on top for your immediate focus.
               </p>
             </div>
-            <div className="bg-background p-6 rounded-lg shadow-sm border border-border/50">
+            <div className="bg-background p-6 rounded-lg shadow-xs border border-border/50">
               <div className="mb-4 text-primary">
                 <RotateCcw className="h-8 w-8" />
               </div>
@@ -91,7 +91,7 @@ export default function LandingPage() {
                 Set tasks to repeat daily, weekly, monthly, or quarterly. Never forget your recurring responsibilities again.
               </p>
             </div>
-            <div className="bg-background p-6 rounded-lg shadow-sm border border-border/50">
+            <div className="bg-background p-6 rounded-lg shadow-xs border border-border/50">
               <div className="mb-4 text-primary">
                 <Calendar className="h-8 w-8" />
               </div>
@@ -166,7 +166,7 @@ export default function LandingPage() {
           </p>
           
           <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-            <div className="bg-background p-4 rounded-lg shadow-sm border border-border/50">
+            <div className="bg-background p-4 rounded-lg shadow-xs border border-border/50">
               <div className="aspect-video relative overflow-hidden rounded-md border border-border/50">
                 <img 
                   src="images/task-list-screenshot.svg" 
@@ -180,7 +180,7 @@ export default function LandingPage() {
               </p>
             </div>
             
-            <div className="bg-background p-4 rounded-lg shadow-sm border border-border/50">
+            <div className="bg-background p-4 rounded-lg shadow-xs border border-border/50">
               <div className="aspect-video relative overflow-hidden rounded-md border border-border/50">
                 <img 
                   src="images/recurring-task-screenshot.svg" 
