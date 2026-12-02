@@ -55,7 +55,7 @@ export default function RepeatingTasksPage() {
             <h1 className="text-2xl font-semibold text-primary">Repeating Tasks</h1>
           </div>
 
-          <div className="bg-card p-6 rounded-lg shadow-sm">
+          <div className="bg-card p-6 rounded-lg shadow-xs">
             <RepeatingTasksTable />
           </div>
         </div>

@@ -16,6 +16,11 @@ updates:
         applies-to: version-updates
         update-types: [minor, patch]
         patterns: ["*"]
+      # Major version bumps: grouped into one PR instead of one per package.
+      major:
+        applies-to: version-updates
+        update-types: [major]
+        patterns: ["*"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
