@@ -17,10 +17,14 @@ Read `SPEC.md` first. It says what this app is, what must stay true, and what we
 - **No stray files:** don't create new markdown files without asking. Each fact lives in one file; update that file instead of starting another.
 - **Say your assumptions:** before coding, state what you are assuming. If the request could mean two things, name both and ask instead of picking one quietly.
 - **Surgical changes:** touch only the lines the task needs. Don't reformat or refactor nearby code. Mention unrelated dead code instead of deleting it, but remove anything your own change left unused.
+- **One task, one session:** start a fresh session for each new task, or when a session gets long and slow, working from `PROGRESS.md` instead of a long chat history.
+- **Fresh-eyes review:** before calling a change done, have a reviewer with fresh context check it: a subagent or a new session (a different model is better) that gets only the diff and the goal, never this conversation.
+- **Hard checks over rules:** anything that must never break (user scoping, the AI spend cap) needs an automated test or CI check that fails when it breaks, not just a line in this file. If you find such a rule with no test, say so.
 
 ## Session handover
-- At the start of a session, read `PROGRESS.md` to see where the last session stopped.
-- At the end of a session that changed something, add one dated entry at the top of `PROGRESS.md`: what changed (with PR links), what's next, and anything left broken or untested. Keep the newest 10 entries and delete older ones; git history keeps the rest.
+- At the start of a session, read `PROGRESS.md` to see where things stand.
+- When a task finishes, or before moving to a fresh session, rewrite `PROGRESS.md` as current state only, 30 lines max: goal, done (with PR links), next step, anything broken or untested, files that matter now. Rewrite it; never append. Git history keeps the past.
+- Lasting decisions go one line each in `SPEC.md` ("X because Y"), so the next session doesn't undo them.
 - This repo is public: no secrets, user data or personal details in `PROGRESS.md`.
 
 ## Commands
