@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertCategorySchema, insertTaskSchema, insertRepeatingTaskSchema } from "@shared/schema";
+import { insertCategorySchema, insertTaskSchema, insertRepeatingTaskSchema, MAX_TASK_TEXT_LENGTH } from "@shared/schema";
 import { z } from "zod";
 import { ZodError } from "zod";
 import { requireAuth as ensureAuth } from "./middlewares/requireAuth";
@@ -211,7 +211,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user?.id;
       const id = parseInt(req.params.id);
       const taskSchema = z.object({
-        text: z.string().optional(),
+        text: z.string().max(MAX_TASK_TEXT_LENGTH).optional(),
         completed: z.boolean().optional(),
         archived: z.boolean().optional(),
         parentTaskId: z.number().optional(),
@@ -395,7 +395,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const { text } = z.object({
-        text: z.string().min(1)
+        text: z.string().min(1).max(MAX_TASK_TEXT_LENGTH)
       }).parse(req.body);
       
       const indentLevel = (parentTask.indentLevel || 0) + 1;
@@ -517,7 +517,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const id = parseInt(req.params.id);
       
       const repeatingTaskSchema = z.object({
-        taskText: z.string().optional(),
+        taskText: z.string().max(MAX_TASK_TEXT_LENGTH).optional(),
         repeatType: z.enum(['daily', 'weekly', 'monthly', 'quarterly']).optional(),
         targetCategoryId: z.number().optional(),
         active: z.boolean().optional(),
