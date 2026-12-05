@@ -11,16 +11,25 @@ import { setupVite, serveStatic, log } from "./vite";
 
 const app = express();
 
-// Baseline security headers. A full Content-Security-Policy is left out for
-// now because Clerk loads scripts, frames and images from its own hosts and a
-// policy needs testing against the sign-in flow first.
+// Baseline security headers. In production the policy also limits scripts:
+// Clerk's Frontend API and clerk-js come through the same-origin proxy
+// (CLERK_PROXY_PATH), so 'self' covers them, and Clerk's bot protection loads
+// Cloudflare Turnstile from challenges.cloudflare.com. Dev keeps the shorter
+// policy because Vite injects inline scripts there.
+const BASE_CSP = "frame-ancestors 'none'; object-src 'none'; base-uri 'self'";
+const PROD_CSP =
+  `${BASE_CSP}; script-src 'self' https://challenges.cloudflare.com; ` +
+  "frame-src 'self' https://challenges.cloudflare.com; worker-src 'self' blob:";
+
 app.use((_req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   res.setHeader("X-Frame-Options", "DENY");
-  res.setHeader("Content-Security-Policy", "frame-ancestors 'none'; object-src 'none'; base-uri 'self'");
   if (process.env.NODE_ENV === "production") {
+    res.setHeader("Content-Security-Policy", PROD_CSP);
     res.setHeader("Strict-Transport-Security", "max-age=31536000");
+  } else {
+    res.setHeader("Content-Security-Policy", BASE_CSP);
   }
   next();
 });
