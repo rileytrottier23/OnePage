@@ -8,6 +8,9 @@ import {
 } from "./middlewares/clerkProxyMiddleware";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import { initSentry, captureServerError } from "./sentry";
+
+initSentry();
 
 const app = express();
 
@@ -79,6 +82,7 @@ app.use((req, res, next) => {
         : "Something went wrong. Please try again";
 
       console.error(`Error: ${err.stack || err.message || err}`);
+      if (status >= 500) captureServerError(err);
       if (res.headersSent) return;
       res.status(status).json({ error: message });
     });
