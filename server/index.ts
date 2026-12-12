@@ -14,12 +14,14 @@ const app = express();
 // Baseline security headers. In production the policy also limits scripts:
 // Clerk's Frontend API and clerk-js come through the same-origin proxy
 // (CLERK_PROXY_PATH), so 'self' covers them, and Clerk's bot protection loads
-// Cloudflare Turnstile from challenges.cloudflare.com. Dev keeps the shorter
-// policy because Vite injects inline scripts there.
+// Cloudflare Turnstile from challenges.cloudflare.com and Clerk's newer bot
+// checks from *.protect.clerk.com (both listed in Clerk's CSP guide). Dev keeps
+// the shorter policy because Vite injects inline scripts there.
 const BASE_CSP = "frame-ancestors 'none'; object-src 'none'; base-uri 'self'";
+const CLERK_BOT_CHECK_HOSTS = "https://challenges.cloudflare.com https://*.protect.clerk.com";
 const PROD_CSP =
-  `${BASE_CSP}; script-src 'self' https://challenges.cloudflare.com; ` +
-  "frame-src 'self' https://challenges.cloudflare.com; worker-src 'self' blob:";
+  `${BASE_CSP}; script-src 'self' ${CLERK_BOT_CHECK_HOSTS}; ` +
+  `frame-src 'self' ${CLERK_BOT_CHECK_HOSTS}; worker-src 'self' blob:`;
 
 app.use((_req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
