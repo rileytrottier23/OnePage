@@ -12,15 +12,18 @@ import { setupVite, serveStatic, log } from "./vite";
 const app = express();
 
 // Baseline security headers. In production the policy also limits scripts:
-// Clerk's Frontend API and clerk-js come through the same-origin proxy
-// (CLERK_PROXY_PATH), so 'self' covers them, and Clerk's bot protection loads
+// production runs on a Clerk development instance with no proxy
+// (VITE_CLERK_PROXY_URL is unset), so clerk-js loads straight from that
+// instance's Frontend API host. Clerk's bot protection loads
 // Cloudflare Turnstile from challenges.cloudflare.com and Clerk's newer bot
 // checks from *.protect.clerk.com (both listed in Clerk's CSP guide). Dev keeps
 // the shorter policy because Vite injects inline scripts there.
 const BASE_CSP = "frame-ancestors 'none'; object-src 'none'; base-uri 'self'";
 const CLERK_BOT_CHECK_HOSTS = "https://challenges.cloudflare.com https://*.protect.clerk.com";
+// shortcut: tied to the current Clerk instance; change it if the instance or proxy setup changes.
+const CLERK_FRONTEND_API = "https://distinct-mink-4573.clerk.accounts.dev";
 const PROD_CSP =
-  `${BASE_CSP}; script-src 'self' ${CLERK_BOT_CHECK_HOSTS}; ` +
+  `${BASE_CSP}; script-src 'self' ${CLERK_FRONTEND_API} ${CLERK_BOT_CHECK_HOSTS}; ` +
   `frame-src 'self' ${CLERK_BOT_CHECK_HOSTS}; worker-src 'self' blob:`;
 
 app.use((_req, res, next) => {
