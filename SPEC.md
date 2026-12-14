@@ -30,6 +30,7 @@ Hosted on Railway. Riley's first AI build.
 - Every task and report is scoped to the signed-in user.
 - AI report generation stays capped to control spend.
 - Fast: typing a task and pressing Enter should feel instant.
+- Server errors may be sent to Sentry, but error reports never include task text, request bodies or user details (`server/sentry.ts`).
 
 ## Not building (v1) *(draft)*
 - Teams, sharing or assigning tasks to others
