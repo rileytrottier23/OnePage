@@ -7,19 +7,22 @@ Turn OnePage into "the task list that keeps itself small" (AI-first roadmap, Dec
 
 ## Done
 - Rollback point: branch `classic-v1` is main as of Dec 16, 2026, before the redesign.
-- Phase 0 foundations (branch `phase-0-foundations`, draft PR):
-  - Drag-to-reorder inside a section now saves (`tasks.position`; `server/routes.ts` reorder route, `client/src/lib/taskOrder.ts`). A task moved to another section or parent drops its saved position (`server/taskPosition.ts`).
-  - Daily AI budget table and helper (`ai_usage`, `server/aiBudget.ts`), not yet used by a route.
-  - Home no longer polls localStorage every 500 ms for the sidebar; Header fires a window event.
+- Phase 0 (`phase-0-foundations`, draft PR 63): saved reorder inside a section (`tasks.position`), daily AI budget (`ai_usage`, `server/aiBudget.ts`), no more sidebar polling.
+- Phase 1 (`phase-1-ai`, draft PR on top of phase 0):
+  - `server/aiAssist.ts`: brain dump and next step on Claude Haiku 5.5 with structured output; routes `POST /api/ai/brain-dump` and `POST /api/ai/next-step`, 1 budget unit each.
+  - `client/src/components/AiTray.tsx` above Today; logic in `client/src/lib/aiTray.ts`. "Make it a next step" in each task's menu.
+  - Classic view switch (localStorage `onepage-view`), default new view.
 
 ## Next
-- Phase 1: brain dump and next-step AI (Claude Haiku 5.5, structured output, uses the budget), the AI tray above Today, and a classic view switch.
+- Phase 2: morning plan and the Ctrl+K command bar (see the roadmap doc).
 
 ## Not done or untested
 - Needs `npm run db:push` before deploy: adds `tasks.position` (nullable) and the `ai_usage` table. Nothing is dropped. Checked against a scratch Postgres only.
-- Drag-and-drop reordering wasn't tested in a browser.
+- No live Claude call made: prompts, `effort: "low"` on Haiku 5.5 and the zod output format are tested with a mocked SDK only.
+- Not tested in a browser: drag reorder, the AI tray, the view switch.
+- Budget units are taken before the Claude call, so a failed call still uses one.
 - Daily jobs still run on server time (UTC on Railway).
-- The insights route still loads each task's category one at a time (N+1); left alone to keep this change small.
+- The insights route still loads each task's category one at a time (N+1).
 
 ## Files that matter now
-`shared/schema.ts`, `server/routes.ts`, `server/storage.ts`, `server/aiBudget.ts`, `client/src/pages/Home.tsx`, `client/src/lib/taskOrder.ts`
+`shared/schema.ts`, `server/routes.ts`, `server/aiAssist.ts`, `server/aiBudget.ts`, `client/src/components/AiTray.tsx`, `client/src/lib/aiTray.ts`, `client/src/pages/Home.tsx`

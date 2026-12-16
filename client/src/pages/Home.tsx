@@ -15,10 +15,13 @@ import { DndContext, closestCenter, pointerWithin, DragEndEvent } from '@dnd-kit
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { Task, Category } from "@shared/schema";
 import { sortTasksForDisplay, SIDEBAR_TOGGLE_EVENT } from "@/lib/taskOrder";
+import AiTray from "@/components/AiTray";
+import { useViewMode } from "@/lib/aiTray";
 
 export default function Home() {
   const [isAddCategoryDialogOpen, setIsAddCategoryDialogOpen] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState("");
+  const [viewMode, setViewMode] = useViewMode();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
     // Check localStorage for saved preference, default to false (expanded)
     const savedState = localStorage.getItem("sidebar-collapsed");
@@ -189,6 +192,19 @@ export default function Home() {
             onDragEnd={handleDragEnd}
           >
             <main>
+              {viewMode === "new" ? (
+                <AiTray onSwitchToClassic={() => setViewMode("classic")} />
+              ) : (
+                <div className="text-right mb-2">
+                  <button
+                    className="text-xs text-muted-foreground hover:text-primary hover:underline underline-offset-2"
+                    onClick={() => setViewMode("new")}
+                  >
+                    Try the new AI view
+                  </button>
+                </div>
+              )}
+
               {/* Today Section */}
               <SortableContext 
                 items={sortTasksForDisplay(tasks.filter(t => t.inTodaySection)).map(t => `task-${t.id}`)}
