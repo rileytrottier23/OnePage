@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { DndContext, closestCenter, pointerWithin, DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { Task, Category } from "@shared/schema";
+import { sortTasksForDisplay, SIDEBAR_TOGGLE_EVENT } from "@/lib/taskOrder";
 
 export default function Home() {
   const [isAddCategoryDialogOpen, setIsAddCategoryDialogOpen] = useState(false);
@@ -24,52 +25,29 @@ export default function Home() {
     return savedState ? JSON.parse(savedState) : false;
   });
   
-  // Listen for changes to sidebar state in localStorage
+  // Follow the sidebar: Header fires SIDEBAR_TOGGLE_EVENT in this tab, and the
+  // storage event covers other tabs.
   useEffect(() => {
-    const handleStorageChange = () => {
+    const syncFromStorage = () => {
       const savedState = localStorage.getItem("sidebar-collapsed");
       if (savedState !== null) {
         setIsSidebarCollapsed(JSON.parse(savedState));
       }
     };
-    
-    // Check for changes to localStorage
-    window.addEventListener('storage', handleStorageChange);
-    
-    // Create a custom event listener for direct updates in the same window
-    const handleCustomEvent = (e: StorageEvent) => {
-      if (e.key === "sidebar-collapsed") {
-        setIsSidebarCollapsed(e.newValue ? JSON.parse(e.newValue) : false);
-      }
-    };
-    
-    // Set up a MutationObserver to listen for sidebar-collapsed changes
-    const checkLocalStorage = () => {
-      const savedState = localStorage.getItem("sidebar-collapsed");
-      if (savedState !== null) {
-        const parsedState = JSON.parse(savedState);
-        if (parsedState !== isSidebarCollapsed) {
-          setIsSidebarCollapsed(parsedState);
-        }
-      }
-    };
-    
-    // Check periodically (not ideal but works as a fallback)
-    const interval = setInterval(checkLocalStorage, 500);
-    
+
+    window.addEventListener('storage', syncFromStorage);
+    window.addEventListener(SIDEBAR_TOGGLE_EVENT, syncFromStorage);
+
     return () => {
-      window.removeEventListener('storage', handleStorageChange);
-      clearInterval(interval);
+      window.removeEventListener('storage', syncFromStorage);
+      window.removeEventListener(SIDEBAR_TOGGLE_EVENT, syncFromStorage);
     };
-  }, [isSidebarCollapsed]);
+  }, []);
 
   const { data: tasks = [], isLoading: tasksLoading } = useQuery<Task[]>({
     queryKey: ["/api/tasks"]
   });
   
-  // Create a reference to tasks for use in drag and drop operations
-  const allTasks = tasks;
-
   const { data: categories = [], isLoading: categoriesLoading } = useQuery<Category[]>({
     queryKey: ["/api/categories"]
   });
@@ -140,6 +118,12 @@ export default function Home() {
   }
 
   // Handle drag end for moving tasks between categories or reordering
+  // Tasks shown in the same section as this one (Today, or its category).
+  const sectionTasks = (task: Task) =>
+    tasks.filter(t => task.inTodaySection
+      ? t.inTodaySection
+      : !t.inTodaySection && t.categoryId === task.categoryId);
+
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     
@@ -175,14 +159,15 @@ export default function Home() {
          activeData.task.categoryId === overData.task.categoryId);
          
       if (sameSection) {
-        // Determine if we're placing before or after the target task
-        const activeIndex = allTasks.findIndex((t: Task) => t.id === activeData.task.id);
-        const overIndex = allTasks.findIndex((t: Task) => t.id === overData.task.id);
-        
+        // Moving up places it before the target, moving down after it,
+        // judged by the order the section shows.
+        const shown = sortTasksForDisplay(sectionTasks(activeData.task)).map(t => t.id);
+        const movingUp = shown.indexOf(activeData.task.id) > shown.indexOf(overData.task.id);
+
         reorderTaskMutation.mutate({
           taskId: activeData.task.id,
           targetTaskId: overData.task.id,
-          position: activeIndex > overIndex ? 'before' : 'after'
+          position: movingUp ? 'before' : 'after'
         });
       }
     }
@@ -206,7 +191,7 @@ export default function Home() {
             <main>
               {/* Today Section */}
               <SortableContext 
-                items={tasks.filter(t => t.inTodaySection).map(t => `task-${t.id}`)}
+                items={sortTasksForDisplay(tasks.filter(t => t.inTodaySection)).map(t => `task-${t.id}`)}
                 strategy={verticalListSortingStrategy}
               >
                 <TodaySection tasks={tasks} />
@@ -221,7 +206,7 @@ export default function Home() {
                 return (
                   <SortableContext
                     key={category.id}
-                    items={categoryTasks.map(t => `task-${t.id}`)}
+                    items={sortTasksForDisplay(categoryTasks).map(t => `task-${t.id}`)}
                     strategy={verticalListSortingStrategy}
                   >
                     <CategorySection 

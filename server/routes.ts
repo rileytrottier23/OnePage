@@ -356,15 +356,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      // For now, just update the task to preserve the same properties
-      // In a full implementation, we would need to add and use an 'order' field
-      // to the Task schema to properly maintain custom ordering
-      const updated = await storage.updateTask(id, {
-        // Ensure we keep the same key properties
-        categoryId: sourceTask.categoryId,
-        inTodaySection: sourceTask.inTodaySection,
-      }, userId);
-      
+      // Dropping onto a task under a different parent changes nothing.
+      if ((sourceTask.parentTaskId ?? null) !== (targetTask.parentTaskId ?? null)) {
+        return res.json(sourceTask);
+      }
+
+      // Current order of the section, as the client shows it: position, then id.
+      const sortKey = (t: { id: number; position: number | null }) => t.position ?? t.id;
+      const siblings = (await storage.getAllTasks(userId))
+        .filter((t) =>
+          !t.archived &&
+          (t.parentTaskId ?? null) === (sourceTask.parentTaskId ?? null) &&
+          (sourceTask.inTodaySection
+            ? t.inTodaySection
+            : !t.inTodaySection && t.categoryId === sourceTask.categoryId))
+        .sort((a, b) => sortKey(a) - sortKey(b) || a.id - b.id);
+
+      const ordered = siblings.filter((t) => t.id !== id);
+      const targetIndex = ordered.findIndex((t) => t.id === targetTaskId);
+      if (targetIndex === -1) {
+        return res.json(sourceTask);
+      }
+      ordered.splice(position === 'before' ? targetIndex : targetIndex + 1, 0, sourceTask);
+
+      // Number from the lowest current key. Positions then stay at or below the
+      // largest existing id, so tasks created later (no position) sort last.
+      const base = Math.min(...siblings.map(sortKey));
+      const updates = ordered.map((t, i) => ({ id: t.id, position: base + i }));
+      await storage.setTaskPositions(updates, userId);
+
+      const updated = { ...sourceTask, position: updates.find((u) => u.id === id)!.position };
       res.json(updated);
     } catch (err) {
       handleError(err, res);
@@ -675,7 +696,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return createdAt <= endDate;
       });
       
-      // Generate insights using OpenAI
+      // Generate insights with Claude
       const insights = await generateInsights(
         completedTasks,
         pendingTasks,

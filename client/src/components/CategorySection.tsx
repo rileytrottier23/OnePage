@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Pencil, Check } from "lucide-react";
 import { useDroppable } from "@dnd-kit/core";
+import { sortTasksForDisplay } from "@/lib/taskOrder";
 
 interface CategorySectionProps {
   category: Category;
@@ -144,11 +145,8 @@ export default function CategorySection({ category, tasks }: CategorySectionProp
     // Get root tasks (no parent)
     const rootTasks = activeTasks.filter(task => !task.parentTaskId);
     
-    // Sort root tasks: incomplete tasks first (by id), then completed tasks (by id)
-    const sortedRootTasks = [
-      ...rootTasks.filter(task => !task.completed).sort((a, b) => a.id - b.id),
-      ...rootTasks.filter(task => task.completed).sort((a, b) => a.id - b.id)
-    ];
+    // Sort root tasks: incomplete tasks first, then completed, each in saved order
+    const sortedRootTasks = sortTasksForDisplay(rootTasks);
     
     const taskMap = new Map<number, Task[]>();
     
@@ -164,10 +162,7 @@ export default function CategorySection({ category, tasks }: CategorySectionProp
     // Sort children in each parent's group: incomplete tasks first, then completed tasks
     taskMap.forEach((children, parentId) => {
       // Replace the children array with a sorted version
-      taskMap.set(parentId, [
-        ...children.filter(task => !task.completed).sort((a, b) => a.id - b.id),
-        ...children.filter(task => task.completed).sort((a, b) => a.id - b.id)
-      ]);
+      taskMap.set(parentId, sortTasksForDisplay(children));
     });
 
     // Helper function to render a task and its children

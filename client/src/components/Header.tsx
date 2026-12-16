@@ -9,6 +9,7 @@ import { Loader2 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { SIDEBAR_TOGGLE_EVENT } from "@/lib/taskOrder";
 
 export default function Header() {
   const [location] = useLocation();
@@ -23,6 +24,7 @@ export default function Header() {
   // Save sidebar state to localStorage when it changes
   useEffect(() => {
     localStorage.setItem("sidebar-collapsed", JSON.stringify(isSidebarCollapsed));
+    window.dispatchEvent(new Event(SIDEBAR_TOGGLE_EVENT));
   }, [isSidebarCollapsed]);
   
   const toggleSidebar = () => {
