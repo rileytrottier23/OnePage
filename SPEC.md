@@ -23,6 +23,8 @@ Hosted on Railway. Riley's first AI build.
 | Recurring tasks | Daily, weekly, monthly, quarterly |
 | Archive | Completed tasks move to a reviewable archive |
 | Monthly AI report | Claude summarizes what you finished; saved and regenerable |
+| AI tray (new view) | Above Today. Brain dump: Ctrl+Enter turns free text into task cards. Next step: a task's menu asks Claude for a more concrete rewrite. Nothing is saved until a card is accepted (Enter adds, Esc skips, Ctrl+Z undoes). Each call costs 1 of the 25 daily AI units |
+| Classic view | A switch (saved in the browser) that hides the AI tray and AI menu items, so the app works as before |
 | Accounts | Clerk |
 
 ## Must stay true

@@ -4,7 +4,8 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { queryClient } from "@/lib/queryClient";
 import { Task, Category, RepeatingTask } from "@shared/schema";
-import { ChevronUp, ChevronDown, GripVertical, Repeat, Calendar, Clock, Trash2 } from "lucide-react";
+import { ChevronUp, ChevronDown, GripVertical, Repeat, Calendar, Clock, Trash2, Sparkles } from "lucide-react";
+import { readViewMode, requestNextStep } from "@/lib/aiTray";
 import { cn } from "@/lib/utils";
 import { useDraggable } from "@dnd-kit/core";
 import { useSortable } from "@dnd-kit/sortable";
@@ -370,6 +371,23 @@ export default function TaskItem({
                   ))}
                 </CommandGroup>
                 <CommandSeparator />
+                {readViewMode() === "new" && (
+                  <>
+                    <CommandGroup heading="AI">
+                      <CommandItem
+                        onSelect={() => {
+                          setOpen(false);
+                          requestNextStep(task.id);
+                        }}
+                        className="text-primary"
+                      >
+                        <Sparkles className="mr-2 h-4 w-4" />
+                        Make it a next step
+                      </CommandItem>
+                    </CommandGroup>
+                    <CommandSeparator />
+                  </>
+                )}
                 <CommandGroup heading="Repeating">
                   <CommandItem
                     onSelect={hasExistingRepeatingTask ? undefined : handleOpenRepeatDialog}
@@ -429,6 +447,23 @@ export default function TaskItem({
                   ))}
                 </CommandGroup>
                 <CommandSeparator />
+                {readViewMode() === "new" && (
+                  <>
+                    <CommandGroup heading="AI">
+                      <CommandItem
+                        onSelect={() => {
+                          setOpen(false);
+                          requestNextStep(task.id);
+                        }}
+                        className="text-primary"
+                      >
+                        <Sparkles className="mr-2 h-4 w-4" />
+                        Make it a next step
+                      </CommandItem>
+                    </CommandGroup>
+                    <CommandSeparator />
+                  </>
+                )}
                 <CommandGroup heading="Repeating">
                   <CommandItem
                     onSelect={hasExistingRepeatingTask ? undefined : handleOpenRepeatDialog}

@@ -1,11 +1,13 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertCategorySchema, insertTaskSchema, insertRepeatingTaskSchema, MAX_TASK_TEXT_LENGTH } from "@shared/schema";
+import { insertCategorySchema, insertTaskSchema, insertRepeatingTaskSchema, MAX_TASK_TEXT_LENGTH, MAX_BRAIN_DUMP_LENGTH } from "@shared/schema";
 import { z } from "zod";
 import { ZodError } from "zod";
 import { requireAuth as ensureAuth } from "./middlewares/requireAuth";
 import { generateInsights } from "./ai";
+import { brainDump, nextStep } from "./aiAssist";
+import { takeAiUnits } from "./aiBudget";
 
 // Function to schedule daily tasks like archiving completed tasks and processing repeating tasks
 function setupScheduledTasks() {
@@ -731,6 +733,76 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+
+  // Small AI actions (brain dump, next step). Each costs units from the daily
+  // AI budget; units are taken before the Claude call, so a failed call still counts.
+  const sendAiError = (res: any, err: any) => {
+    if (err instanceof ZodError) {
+      return res.status(400).json({ message: err.issues });
+    }
+    const msg: string = err?.message ?? "";
+    if (msg.startsWith("AI_KEY_MISSING:") || msg.startsWith("AI_SERVICE_DOWN:")) {
+      return res.status(503).json({ message: msg });
+    }
+    if (msg.startsWith("AI_KEY_INVALID:")) {
+      return res.status(401).json({ message: msg });
+    }
+    if (msg.startsWith("AI_RATE_LIMITED:") || msg.startsWith("AI_QUOTA_EXCEEDED:")) {
+      return res.status(429).json({ message: msg });
+    }
+    console.error("API Error:", err);
+    if (msg.startsWith("AI_ERROR:")) {
+      return res.status(500).json({ message: msg });
+    }
+    return res.status(500).json({ message: "Something went wrong. Please try again" });
+  };
+
+  const budgetExceeded = (res: any) =>
+    res.status(429).json({
+      message: "AI_QUOTA_EXCEEDED: You've used today's AI actions. They reset tomorrow, and everything else still works.",
+    });
+
+  const brainDumpSchema = z.object({ text: z.string().trim().min(1).max(MAX_BRAIN_DUMP_LENGTH) });
+  const nextStepSchema = z.object({ taskId: z.coerce.number().int().positive() });
+
+  app.post("/api/ai/brain-dump", ensureAuth, async (req: any, res: any) => {
+    try {
+      const userId = req.user.id;
+      const { text } = brainDumpSchema.parse(req.body);
+      const categories = await storage.getAllCategories(userId);
+      const budget = await takeAiUnits(userId, "small");
+      if (!budget.ok) return budgetExceeded(res);
+
+      const proposed = await brainDump(text, categories.map((c) => c.name));
+      const idByName = new Map(categories.map((c) => [c.name, c.id]));
+      res.json({
+        tasks: proposed.map((t) => ({
+          text: t.text,
+          categoryId: t.category === null ? null : idByName.get(t.category) ?? null,
+          today: t.today,
+        })),
+        remaining: budget.remaining,
+      });
+    } catch (err: any) {
+      sendAiError(res, err);
+    }
+  });
+
+  app.post("/api/ai/next-step", ensureAuth, async (req: any, res: any) => {
+    try {
+      const userId = req.user.id;
+      const { taskId } = nextStepSchema.parse(req.body);
+      const task = await storage.getTask(taskId, userId);
+      if (!task) return res.status(404).json({ message: "Task not found" });
+      const budget = await takeAiUnits(userId, "small");
+      if (!budget.ok) return budgetExceeded(res);
+
+      const text = await nextStep(task.text);
+      res.json({ taskId, oldText: task.text, text, remaining: budget.remaining });
+    } catch (err: any) {
+      sendAiError(res, err);
+    }
+  });
 
   const httpServer = createServer(app);
 

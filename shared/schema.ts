@@ -39,6 +39,8 @@ export const tasks = pgTable("tasks", {
 // Longest task text accepted. Every task goes into the AI insights prompt, so
 // this also bounds what one report can cost.
 export const MAX_TASK_TEXT_LENGTH = 1000;
+// Longest brain dump the AI tray accepts (client and server).
+export const MAX_BRAIN_DUMP_LENGTH = 5000;
 
 export const insertTaskSchema = createInsertSchema(tasks, {
   text: (schema) => schema.max(MAX_TASK_TEXT_LENGTH),
