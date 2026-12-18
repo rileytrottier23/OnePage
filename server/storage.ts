@@ -4,6 +4,7 @@ import {
   users, 
   repeatingTasks,
   insightsCache,
+  aiUsage,
   type Task, 
   type InsertTask, 
   type Category, 
@@ -13,8 +14,9 @@ import {
   type RepeatingTask,
   type InsertRepeatingTask
 } from "@shared/schema";
-import { eq, and, lt } from "drizzle-orm";
+import { eq, and, lt, sql } from "drizzle-orm";
 import { db } from "./db";
+import { movesTaskElsewhere } from "./taskPosition";
 
 // Interface for storage operations
 export interface IStorage {
@@ -38,6 +40,7 @@ export interface IStorage {
   updateTask(id: number, updates: Partial<Task>, userId?: number): Promise<Task | undefined>;
   deleteTask(id: number, userId?: number): Promise<boolean>;
   archiveCompletedTasks(userId?: number): Promise<void>;
+  setTaskPositions(updates: { id: number; position: number }[], userId: number): Promise<void>;
   
   // Repeating task methods
   getAllRepeatingTasks(userId?: number): Promise<RepeatingTask[]>;
@@ -55,6 +58,10 @@ export interface IStorage {
   setInsightsCache(userId: number, month: number, year: number, insights: string): Promise<void>;
   deleteInsightsCache(userId: number, month: number, year: number): Promise<boolean>;
   pruneOldInsightsCache(retentionMonths?: number): Promise<number>;
+
+  // AI daily budget. Adds units for the day if the total stays within limit;
+  // returns the new total, or null when it would go over.
+  addAiUnits(userId: number, day: string, units: number, limit: number): Promise<number | null>;
 }
 
 // Database storage implementation
@@ -302,6 +309,18 @@ export class DatabaseStorage implements IStorage {
       return undefined; // If no userId provided, return undefined for security
     }
     
+    // A task moved to another section or parent loses its saved position there.
+    if (updates.position === undefined &&
+        (updates.inTodaySection !== undefined || updates.categoryId !== undefined || updates.parentTaskId !== undefined)) {
+      const [currentTask] = await db
+        .select()
+        .from(tasks)
+        .where(and(eq(tasks.id, id), eq(tasks.userId, userId)));
+      if (currentTask && movesTaskElsewhere(currentTask, updates)) {
+        updates = { ...updates, position: null };
+      }
+    }
+
     // Set completedAt timestamp if task is being marked as completed
     if (updates.completed === true) {
       // Get current task status
@@ -373,6 +392,18 @@ export class DatabaseStorage implements IStorage {
       .from(repeatingTasks)
       .where(eq(repeatingTasks.userId, userId));
   }
+  async setTaskPositions(updates: { id: number; position: number }[], userId: number): Promise<void> {
+    if (!userId || updates.length === 0) return;
+    await db.transaction(async (tx) => {
+      for (const { id, position } of updates) {
+        await tx
+          .update(tasks)
+          .set({ position })
+          .where(and(eq(tasks.id, id), eq(tasks.userId, userId)));
+      }
+    });
+  }
+
   
   async getRepeatingTask(id: number, userId?: number): Promise<RepeatingTask | undefined> {
     if (!userId) {
@@ -489,6 +520,21 @@ export class DatabaseStorage implements IStorage {
         await this.updateRepeatingTask(repeatingTask.id, { lastCreatedAt: now }, userId);
       }
     }
+  }
+
+  async addAiUnits(userId: number, day: string, units: number, limit: number): Promise<number | null> {
+    if (units > limit) return null;
+    // One statement so two requests at once can't both slip under the limit.
+    const rows = await db
+      .insert(aiUsage)
+      .values({ userId, day, units })
+      .onConflictDoUpdate({
+        target: [aiUsage.userId, aiUsage.day],
+        set: { units: sql`${aiUsage.units} + ${units}` },
+        setWhere: sql`${aiUsage.units} + ${units} <= ${limit}`,
+      })
+      .returning({ units: aiUsage.units });
+    return rows[0]?.units ?? null;
   }
 }
 

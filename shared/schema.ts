@@ -31,6 +31,9 @@ export const tasks = pgTable("tasks", {
   parentTaskId: integer("parent_task_id"),
   indentLevel: integer("indent_level").notNull().default(0),
   userId: integer("user_id").references(() => users.id),
+  // Saved order inside a section. Null until the user reorders that section;
+  // tasks sort by position, falling back to id.
+  position: integer("position"),
 });
 
 // Longest task text accepted. Every task goes into the AI insights prompt, so
@@ -106,3 +109,15 @@ export const insertRepeatingTaskSchema = createInsertSchema(repeatingTasks, {
 
 export type InsertRepeatingTask = z.infer<typeof insertRepeatingTaskSchema>;
 export type RepeatingTask = typeof repeatingTasks.$inferSelect;
+
+// AI usage per user per day, for the daily AI budget (server/aiBudget.ts).
+export const aiUsage = pgTable("ai_usage", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  day: text("day").notNull(), // YYYY-MM-DD
+  units: integer("units").notNull().default(0),
+}, (table) => ({
+  userDayUnique: unique().on(table.userId, table.day),
+}));
+
+export type AiUsage = typeof aiUsage.$inferSelect;

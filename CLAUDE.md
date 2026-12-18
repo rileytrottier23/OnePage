@@ -36,6 +36,7 @@ Read `SPEC.md` first. It says what this app is, what must stay true, and what we
 | Tests | `npx vitest run` |
 | Build | `npm run build` |
 | Push DB schema | `npm run db:push` |
+| Apply schema updates (Railway runs this before each deploy) | `npm run db:migrate` |
 
 ## Layout
 - `client/` React app (Tailwind, shadcn/ui, dnd-kit, TanStack Query)
