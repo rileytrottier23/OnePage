@@ -16,7 +16,7 @@ Turn OnePage into "the task list that keeps itself small" (AI-first roadmap, Dec
 - Phase 1: brain dump and next-step AI (Claude Haiku 5.5, structured output, uses the budget), the AI tray above Today, and a classic view switch.
 
 ## Not done or untested
-- Needs `npm run db:push` before deploy: adds `tasks.position` (nullable) and the `ai_usage` table. Nothing is dropped. Checked against a scratch Postgres only.
+- Railway's pre-deploy step runs `npm run db:migrate`: adds `tasks.position` (nullable) and the `ai_usage` table, nothing dropped. Checked on a scratch copy of the old schema (twice in a row, matches `db:push`); not yet run on the live database.
 - Drag-and-drop reordering wasn't tested in a browser.
 - Daily jobs still run on server time (UTC on Railway).
 - The insights route still loads each task's category one at a time (N+1); left alone to keep this change small.
