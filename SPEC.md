@@ -48,6 +48,7 @@ Hosted on Railway. Riley's first AI build.
 - Dec 16, 2026: the weekly review will replace the monthly report, because a week is short enough to act on. Old reports stay readable.
 - Dec 16, 2026: MCP server comes in phase 4, with list, add and complete only, because write access from other tools should start small.
 - Dec 16, 2026: the current app stays available (branch `classic-v1`, plus a classic view in the app), and schema changes stay additive, so the redesign can be rolled back.
+- Dec 17, 2026: live schema changes ship as idempotent statements in `server/schemaUpdates.ts`, run by Railway's pre-deploy step, because a failed update then stops the deploy and the old version stays up.
 
 ## Open questions
 - Should OnePage move from Clerk to Better Auth to match ReflectAI?
