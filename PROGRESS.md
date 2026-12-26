@@ -14,7 +14,7 @@ Turn OnePage into "the task list that keeps itself small" (AI-first roadmap, Dec
   - Classic view switch (localStorage `onepage-view`), default new view.
 
 ## Next
-- Phase 2: morning plan and the Ctrl+K command bar (see the roadmap doc).
+- Phase 2: morning plan and the Ctrl+K command bar (see `docs/ROADMAP.md`).
 
 ## Not done or untested
 - Railway's pre-deploy step runs `npm run db:migrate`: adds `tasks.position` (nullable) and the `ai_usage` table, nothing dropped. Checked on a scratch copy of the old schema (twice in a row, matches `db:push`); not yet run on the live database.

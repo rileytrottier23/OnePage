@@ -42,7 +42,7 @@ Hosted on Railway. Riley's first AI build.
 - Paid plans
 
 ## Decisions
-- Dec 16, 2026: OnePage becomes "the task list that keeps itself small" (roadmap: "OnePage roadmap: AI-first task manager").
+- Dec 16, 2026: OnePage becomes "the task list that keeps itself small" (roadmap: `docs/ROADMAP.md`).
 - Dec 16, 2026: soft buckets (Today, This week, Someday) instead of due dates, because dates turn a short list into a calendar.
 - Dec 16, 2026: AI budget is 25 actions a day per user, and a morning plan or weekly review counts as 3, because spend has to stay capped with open sign-ups.
 - Dec 16, 2026: the weekly review will replace the monthly report, because a week is short enough to act on. Old reports stay readable.
