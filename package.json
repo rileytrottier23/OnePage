@@ -121,7 +121,7 @@
   },
   "overrides": {
     "@tailwindcss/typography": {
-      "postcss-selector-parser": "^6.1.5"
+      "postcss-selector-parser": "^6.1.6"
     },
     "@esbuild-kit/core-utils": {
       "esbuild": "$esbuild"
